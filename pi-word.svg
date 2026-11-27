@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="linear-pattern-0" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="16" y2="16" gradientTransform="matrix(4, 0, 0, 4, 0, 0)">
+<stop offset="0" stop-color="rgb(24%, 52%, 94%)" stop-opacity="1"/>
+<stop offset="1" stop-color="rgb(8%, 30%, 70%)" stop-opacity="1"/>
+</linearGradient>
+</defs>
+<path fill-rule="nonzero" fill="rgb(36%, 62%, 98%)" fill-opacity="1" d="M 54 6 C 57.3125 6 60 8.6875 60 12 L 60 52 C 60 55.3125 57.3125 58 54 58 L 26 58 C 22.6875 58 20 55.3125 20 52 L 20 12 C 20 8.6875 22.6875 6 26 6 Z M 54 6 "/>
+<path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="0.7" d="M 36 16 L 54 16 L 54 20 L 36 20 Z M 36 16 "/>
+<path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="0.7" d="M 36 26 L 54 26 L 54 30 L 36 30 Z M 36 26 "/>
+<path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="0.7" d="M 36 36 L 54 36 L 54 40 L 36 40 Z M 36 36 "/>
+<path fill-rule="nonzero" fill="rgb(100%, 100%, 100%)" fill-opacity="0.7" d="M 36 46 L 54 46 L 54 50 L 36 50 Z M 36 46 "/>
+<path fill-rule="nonzero" fill="url(#linear-pattern-0)" d="M 34.398438 14 C 37.492188 14 40 16.507812 40 19.601562 L 40 44.398438 C 40 47.492188 37.492188 50 34.398438 50 L 9.601562 50 C 6.507812 50 4 47.492188 4 44.398438 L 4 19.601562 C 4 16.507812 6.507812 14 9.601562 14 Z M 34.398438 14 "/>
+<path fill="none" stroke-width="1.1" stroke-linecap="butt" stroke-linejoin="round" stroke="rgb(100%, 100%, 100%)" stroke-opacity="1" stroke-miterlimit="10" d="M 2.799805 5.599609 L 4 10.400391 L 5.5 7 L 7 10.400391 L 8.200195 5.599609 " transform="matrix(4, 0, 0, 4, 0, 0)"/>
+</svg>
