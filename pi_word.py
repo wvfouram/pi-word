@@ -990,28 +990,40 @@ HIGHLIGHTS = {"yellow": "#FFFF00", "green": "#00FF00", "cyan": "#00FFFF", "magen
               "darkRed": "#800000", "darkYellow": "#808000", "darkGray": "#808080", "lightGray": "#C0C0C0", "black": "#000000"}
 
 CSS = """
-.ribbon-tabs { background-color: #202020; padding: 0 8px; }
-button.rtab { background: transparent; border: none; box-shadow: none; border-radius: 0; padding: 6px 12px; min-height: 26px; }
-button.rtab label { font-size: 12px; color: rgba(255,255,255,0.8); }
-button.rtab:hover { background-color: rgba(255,255,255,0.05); }
-button.rtab.sel { border-bottom: 2px solid #4CC2FF; }
-button.rtab.sel label { color: #ffffff; font-weight: 600; }
-button.rtab.file label { color: #ffffff; }
-.ribbon { background-color: #2C2C2C; padding: 4px 8px; border-bottom: 1px solid rgba(0,0,0,0.4); min-height: 40px; }
-.rsep { background-color: rgba(255,255,255,0.1); min-width: 1px; margin: 6px 6px; }
-button.rb { background: transparent; border: none; box-shadow: none; border-radius: 4px; min-width: 30px; min-height: 30px; padding: 0 6px; }
-button.rb:hover { background-color: rgba(255,255,255,0.07); }
-button.rb.on { background-color: rgba(76,194,255,0.25); }
-button.rb label { font-size: 12px; color: #ffffff; }
-button.style-chip { background-color: #ffffff; border: 1px solid #c8c8c8; border-radius: 2px; padding: 2px 8px; box-shadow: none; min-height: 34px; }
+.ribbon-tabs { background-color: #1f1f1f; padding: 2px 10px 0 10px; }
+button.rtab { background: transparent; border: none; box-shadow: none; border-radius: 6px 6px 0 0; padding: 8px 16px; min-height: 30px; }
+button.rtab label { font-size: 14px; color: rgba(255,255,255,0.78); }
+button.rtab:hover { background-color: rgba(255,255,255,0.06); }
+button.rtab.sel { background-color: #2C2C2C; border-bottom: 3px solid #4CC2FF; }
+button.rtab.sel label { color: #ffffff; font-weight: 700; }
+button.rtab.file { background-color: #185ABD; border-radius: 6px; margin: 4px 6px 4px 0; padding: 4px 16px; }
+button.rtab.file label { color: #ffffff; font-weight: 700; }
+button.rtab.file:hover { background-color: #2B6BD1; }
+.ribbon { background-color: #2C2C2C; padding: 6px 10px 2px 10px; border-bottom: 1px solid rgba(0,0,0,0.45); min-height: 92px; }
+.rgroup { padding: 0 4px; }
+.rgcap { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+.rsep { background-color: rgba(255,255,255,0.12); min-width: 1px; margin: 4px 8px 10px 8px; }
+button.rb { background: transparent; border: none; box-shadow: none; border-radius: 6px; min-width: 34px; min-height: 34px; padding: 0 7px; }
+button.rb:hover { background-color: rgba(255,255,255,0.09); }
+button.rb.on { background-color: rgba(76,194,255,0.28); }
+button.rb label { font-size: 13px; color: #ffffff; }
+button.rbig { background: transparent; border: none; box-shadow: none; border-radius: 8px; min-width: 64px; padding: 4px 8px; }
+button.rbig:hover { background-color: rgba(255,255,255,0.09); }
+button.rbig label { font-size: 12px; color: #ffffff; }
+button.savebtn { background-color: #185ABD; border: none; border-radius: 6px; padding: 2px 12px; box-shadow: none; }
+button.savebtn label { color: #ffffff; font-weight: 700; }
+button.savebtn:hover { background-color: #2B6BD1; }
+button.style-chip { background-color: #ffffff; border: 1px solid #c8c8c8; border-radius: 6px; padding: 4px 12px; box-shadow: none; min-height: 52px; }
 button.style-chip label { color: #202020; }
 button.style-chip.on { border: 2px solid #4CC2FF; }
-.paper-bg { background-color: #1B1B1B; }
+.paper-bg { background-color: #3a3a3a; }
 .paper { background-color: #ffffff; box-shadow: 0 2px 12px rgba(0,0,0,0.6); }
 textview.doc, textview.doc text { background-color: #ffffff; color: #000000; }
 textview.doc text selection { background-color: #9BC4F0; color: #000000; }
-.status { background-color: #2C2C2C; }
-combobox.fontbox button, combobox.sizebox button { min-height: 26px; padding: 0 6px; }
+.status { background-color: #2C2C2C; padding: 4px 12px; }
+.status label { font-size: 13px; }
+combobox.fontbox button, combobox.sizebox button { min-height: 32px; padding: 0 8px; }
+combobox.fontbox entry, combobox.sizebox entry { min-height: 32px; font-size: 13px; }
 .findbar { background-color: #2C2C2C; border: 1px solid rgba(0,0,0,0.5); border-radius: 8px; padding: 6px; }
 .pbreak { color: #7f7f7f; font-size: 10px; }
 entry.cell { background-color: #ffffff; color: #000000; border: none; border-radius: 0; box-shadow: none; min-height: 24px; padding: 2px 4px; font-family: "Carlito", "Calibri", sans-serif; font-size: 11pt; }
@@ -1975,7 +1987,15 @@ class WordWindow(Gtk.ApplicationWindow):
         tb.pack_start(t)
         qs = Gtk.Box(spacing=0)
         qs.set_margin_start(12)
-        qs.pack_start(icon_button("save", lambda w: self.save(), tip="Save (Ctrl+S)"), False, False, 0)
+        sv = Gtk.Button()
+        add_cls(sv, "savebtn")
+        svb = Gtk.Box(spacing=6)
+        svb.pack_start(Icon("save", 14), False, False, 0)
+        svb.pack_start(Gtk.Label(label="Save"), False, False, 0)
+        sv.add(svb)
+        sv.set_tooltip_text("Save (Ctrl+S)")
+        sv.connect("clicked", lambda w: self.save())
+        qs.pack_start(sv, False, False, 4)
         qs.pack_start(icon_button("undo", lambda w: self.undo(), tip="Undo (Ctrl+Z)"), False, False, 0)
         qs.pack_start(icon_button("redo", lambda w: self.redo(), tip="Redo (Ctrl+Y)"), False, False, 0)
         tb.pack_start(qs)
@@ -1986,6 +2006,8 @@ class WordWindow(Gtk.ApplicationWindow):
         add_cls(self.tabs, "ribbon-tabs")
         self.ribbon = Gtk.Stack()
         self.ribbon.set_transition_type(Gtk.StackTransitionType.NONE)
+        self.ribbon.set_vhomogeneous(False)
+        self.ribbon.set_hhomogeneous(False)
         self.tab_btns = {}
         fb = Gtk.Button(label="File")
         add_cls(fb, "rtab", "file")
@@ -2049,6 +2071,11 @@ class WordWindow(Gtk.ApplicationWindow):
         self.zoom_sc.set_value(self.st.get("zoom", 100))
         self.zoom_sc.connect("value-changed", lambda w: self.set_zoom(w.get_value()))
         sb.pack_end(self.zoom_sc, False, False, 0)
+        fitb = Gtk.Button(label="Fit width")
+        add_cls(fitb, "rb")
+        fitb.set_tooltip_text("Make the page fill the window")
+        fitb.connect("clicked", lambda w: self.fit_width())
+        sb.pack_end(fitb, False, False, 0)
         root.pack_start(sb, False, False, 0)
         self.add(root)
         root.show_all()
@@ -2078,6 +2105,45 @@ class WordWindow(Gtk.ApplicationWindow):
         add_cls(s, "rsep")
         box.pack_start(s, False, False, 0)
 
+    def group(self, box, caption, sep=True):
+        """A ribbon group: content on top, caption underneath (like Word)."""
+        if sep and box.get_children():
+            self.rsep(box)
+        g = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        add_cls(g, "rgroup")
+        inner = Gtk.Box(spacing=2)
+        g.pack_start(inner, True, True, 0)
+        cap = Gtk.Label(label=caption)
+        add_cls(cap, "rgcap")
+        g.pack_end(cap, False, False, 0)
+        box.pack_start(g, False, False, 0)
+        return inner
+
+    def rows(self, box):
+        """Two stacked rows inside a group."""
+        col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        col.set_valign(Gtk.Align.CENTER)
+        a, b = Gtk.Box(spacing=2), Gtk.Box(spacing=2)
+        col.pack_start(a, False, False, 0)
+        col.pack_start(b, False, False, 0)
+        box.pack_start(col, False, False, 0)
+        return a, b
+
+    def bigbtn(self, box, icon, text, tip, cb):
+        b = Gtk.Button()
+        add_cls(b, "rbig")
+        v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        if icon:
+            ic = Icon(icon, 26)
+            ic.set_halign(Gtk.Align.CENTER)
+            v.pack_start(ic, False, False, 0)
+        v.pack_start(Gtk.Label(label=text), False, False, 0)
+        b.add(v)
+        b.set_tooltip_text(tip)
+        b.connect("clicked", lambda w: (cb(), self.view.grab_focus()))
+        box.pack_start(b, False, False, 0)
+        return b
+
     def rbtn(self, box, icon, tip, cb, text=None, toggle_key=None):
         b = Gtk.Button()
         add_cls(b, "rb")
@@ -2104,43 +2170,52 @@ class WordWindow(Gtk.ApplicationWindow):
         return b
 
     def rib_home(self, box):
-        self.rbtn(box, "paste", "Paste (Ctrl+V)", lambda: self.view.emit("paste-clipboard"))
-        self.rbtn(box, "cut", "Cut (Ctrl+X)", lambda: self.view.emit("cut-clipboard"))
-        self.rbtn(box, "copy", "Copy (Ctrl+C)", lambda: self.view.emit("copy-clipboard"))
-        self.rsep(box)
+        g = self.group(box, "Clipboard", sep=False)
+        self.bigbtn(g, "paste", "Paste", "Paste (Ctrl+V)", lambda: self.view.emit("paste-clipboard"))
+        r1, r2 = self.rows(g)
+        self.rbtn(r1, "cut", "Cut (Ctrl+X)", lambda: self.view.emit("cut-clipboard"), text="Cut")
+        self.rbtn(r2, "copy", "Copy (Ctrl+C)", lambda: self.view.emit("copy-clipboard"), text="Copy")
+
+        g = self.group(box, "Font")
+        r1, r2 = self.rows(g)
         self.font_cb = Gtk.ComboBoxText.new_with_entry()
         add_cls(self.font_cb, "fontbox")
         for f in FONTS:
             self.font_cb.append_text(f)
-        self.font_cb.get_child().set_width_chars(14)
+        self.font_cb.get_child().set_width_chars(15)
+        self.font_cb.set_tooltip_text("Font")
         self.font_cb.connect("changed", self._font_changed)
-        box.pack_start(self.font_cb, False, False, 0)
+        r1.pack_start(self.font_cb, False, False, 0)
         self.size_cb = Gtk.ComboBoxText.new_with_entry()
         add_cls(self.size_cb, "sizebox")
-        for s in SIZES:
-            self.size_cb.append_text(f"{s:g}")
+        for sz in SIZES:
+            self.size_cb.append_text(f"{sz:g}")
         self.size_cb.get_child().set_width_chars(4)
+        self.size_cb.set_tooltip_text("Font size")
         self.size_cb.connect("changed", self._size_changed)
-        box.pack_start(self.size_cb, False, False, 4)
+        r1.pack_start(self.size_cb, False, False, 4)
+        self.rbtn(r1, "clearfmt", "Clear formatting", self.clear_format)
         self.fmt_btns = {}
         for key, mk, tip in (("b", "<b>B</b>", "Bold (Ctrl+B)"), ("i", "<i>I</i>", "Italic (Ctrl+I)"),
                              ("u", "<u>U</u>", "Underline (Ctrl+U)"), ("s", "<s>ab</s>", "Strikethrough")):
-            self.fmt_btns[key] = self.letter_btn(box, None, mk, tip, key)
-        self.rbtn(box, "fcolor", "Font color", lambda: None).connect("clicked", lambda w: self.color_menu(w, "fg"))
-        self.rbtn(box, "hilite", "Text highlight color", lambda: None).connect("clicked", lambda w: self.color_menu(w, "bg"))
-        self.rbtn(box, "clearfmt", "Clear formatting", self.clear_format)
-        self.rsep(box)
-        self.list_btns = {"bullet": self.rbtn(box, "bullets", "Bullets", lambda: self.set_list("bullet")),
-                          "number": self.rbtn(box, "numbers", "Numbering", lambda: self.set_list("number"))}
+            self.fmt_btns[key] = self.letter_btn(r2, None, mk, tip, key)
+        self.rbtn(r2, "fcolor", "Font color", lambda: None).connect("clicked", lambda w: self.color_menu(w, "fg"))
+        self.rbtn(r2, "hilite", "Highlight", lambda: None).connect("clicked", lambda w: self.color_menu(w, "bg"))
+
+        g = self.group(box, "Paragraph")
+        r1, r2 = self.rows(g)
+        self.list_btns = {"bullet": self.rbtn(r1, "bullets", "Bullets", lambda: self.set_list("bullet"), text="Bullets"),
+                          "number": self.rbtn(r1, "numbers", "Numbering", lambda: self.set_list("number"), text="Numbers")}
         self.align_btns = {}
-        for a, tip in (("left", "Align left (Ctrl+L)"), ("center", "Center (Ctrl+E)"), ("right", "Align right (Ctrl+R)"),
-                       ("fill", "Justify (Ctrl+J)")):
-            self.align_btns[a] = self.rbtn(box, "al-" + a, tip, lambda a=a: self.set_align(a))
-        self.rsep(box)
+        for a_, tip in (("left", "Align left (Ctrl+L)"), ("center", "Center (Ctrl+E)"), ("right", "Align right (Ctrl+R)"),
+                        ("fill", "Justify (Ctrl+J)")):
+            self.align_btns[a_] = self.rbtn(r2, "al-" + a_, tip, lambda a_=a_: self.set_align(a_))
+
+        g = self.group(box, "Styles")
         self.style_btns = {}
         for name in ("Normal", "Title", "Heading 1", "Heading 2", "Heading 3", "Quote"):
-            b = Gtk.Button()
-            add_cls(b, "style-chip")
+            b_ = Gtk.Button()
+            add_cls(b_, "style-chip")
             st = STYLES[name]
             lb = Gtk.Label()
             weight = "bold" if st[2] else "normal"
@@ -2148,44 +2223,59 @@ class WordWindow(Gtk.ApplicationWindow):
             color = st[4] or "#202020"
             lb.set_markup(f'<span font_family="{font_for(st[0])}" size="{min(st[1], 14) * 1024:.0f}" weight="{weight}" '
                           f'foreground="{color}"{ital}>{name}</span>')
-            b.add(lb)
-            b.connect("clicked", lambda w, n=name: (self.set_style(n), self.view.grab_focus()))
-            box.pack_start(b, False, False, 2)
-            self.style_btns[name] = b
-        self.rsep(box)
-        self.rbtn(box, "search", "Find (Ctrl+F)", lambda: self.show_find(False))
-        self.rbtn(box, "replace", "Replace (Ctrl+H)", lambda: self.show_find(True))
+            b_.add(lb)
+            b_.set_tooltip_text(f"Make this paragraph {name}")
+            b_.set_valign(Gtk.Align.CENTER)
+            b_.connect("clicked", lambda w, n=name: (self.set_style(n), self.view.grab_focus()))
+            g.pack_start(b_, False, False, 2)
+            self.style_btns[name] = b_
+
+        g = self.group(box, "Editing")
+        self.bigbtn(g, "search", "Find", "Find (Ctrl+F)", lambda: self.show_find(False))
+        self.bigbtn(g, "replace", "Replace", "Replace (Ctrl+H)", lambda: self.show_find(True))
 
     def rib_insert(self, box):
-        self.rbtn(box, "image", "Insert a picture", self.insert_picture, text="Pictures")
-        self.rbtn(box, "table", "Insert a table", self.insert_table, text="Table")
-        self.rbtn(box, "pbreak", "Start the next part on a new page (Ctrl+Enter)", lambda: self.doc.insert_break(), text="Page break")
-        self.rsep(box)
-        self.rbtn(box, "history", "Insert the date and time", self.insert_date, text="Date & time")
-        self.rbtn(box, None, "Insert a symbol", lambda: None, text="Symbol").connect("clicked", self.symbol_menu)
+        g = self.group(box, "Pages and media", sep=False)
+        self.bigbtn(g, "image", "Picture", "Insert a picture", self.insert_picture)
+        self.bigbtn(g, "table", "Table", "Insert a table", self.insert_table)
+        self.bigbtn(g, "pbreak", "Page break", "Start the next part on a new page (Ctrl+Enter)",
+                    lambda: self.doc.insert_break())
+        g = self.group(box, "Text")
+        self.bigbtn(g, "history", "Date and time", "Insert the date and time", self.insert_date)
+        self.bigbtn(g, None, "Symbol", "Insert a symbol", lambda: None).connect("clicked", self.symbol_menu)
 
     def rib_layout(self, box):
-        box.pack_start(label("Size ", "sec"), False, False, 4)
+        g = self.group(box, "Page setup", sep=False)
+        r1, r2 = self.rows(g)
+        r1.pack_start(label("Paper size  ", "sec"), False, False, 4)
         self.page_cb = Gtk.ComboBoxText()
         for k, (w, h, name) in PAGES.items():
             self.page_cb.append(k, name)
         self.page_cb.set_active_id(self.st.get("page", "letter"))
         self.page_cb.connect("changed", lambda w: (self.st.update(page=w.get_active_id()), self.apply_page()))
-        box.pack_start(self.page_cb, False, False, 0)
-        box.pack_start(label("  Margins ", "sec"), False, False, 4)
+        r1.pack_start(self.page_cb, False, False, 0)
+        r2.pack_start(label("Margins      ", "sec"), False, False, 4)
         self.margin_cb = Gtk.ComboBoxText()
         for k, (v, name) in MARGINS.items():
             self.margin_cb.append(k, name)
         self.margin_cb.set_active_id(self.st.get("margins", "normal"))
         self.margin_cb.connect("changed", lambda w: (self.st.update(margins=w.get_active_id()), self.apply_page()))
-        box.pack_start(self.margin_cb, False, False, 0)
+        r2.pack_start(self.margin_cb, False, False, 0)
 
     def rib_view(self, box):
-        self.rbtn(box, "zoomout", "Zoom out", lambda: self.zoom_sc.set_value(self.zoom_sc.get_value() - 10))
-        self.rbtn(box, "zoomin", "Zoom in", lambda: self.zoom_sc.set_value(self.zoom_sc.get_value() + 10))
-        self.rbtn(box, None, "Zoom to 100%", lambda: self.zoom_sc.set_value(100), text="100%")
-        self.rsep(box)
-        self.rbtn(box, None, "Count words and characters", self.word_count_dialog, text="Word count")
+        g = self.group(box, "Zoom", sep=False)
+        self.bigbtn(g, "zoomout", "Smaller", "Zoom out", lambda: self.zoom_sc.set_value(self.zoom_sc.get_value() - 10))
+        self.bigbtn(g, "zoomin", "Bigger", "Zoom in", lambda: self.zoom_sc.set_value(self.zoom_sc.get_value() + 10))
+        self.bigbtn(g, None, "100%", "Zoom to 100%", lambda: self.zoom_sc.set_value(100))
+        self.bigbtn(g, None, "Fit width", "Make the page fill the window", self.fit_width)
+        g = self.group(box, "Tools")
+        self.bigbtn(g, None, "Word count", "Count words and characters", self.word_count_dialog)
+
+    def fit_width(self):
+        w_in = PAGES.get(self.st.get("page", "letter"), PAGES["letter"])[0]
+        avail = self.sw.get_allocated_width() - 80
+        if avail > 100:
+            self.zoom_sc.set_value(max(50, min(200, avail / (w_in * PX_PER_IN) * 100)))
 
     # ---------------- page / zoom
     def apply_page(self):
