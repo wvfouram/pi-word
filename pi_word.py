@@ -651,6 +651,18 @@ def draw_glyph_extra(cr, name, L, pi):
         L((4.5, 10), (11.5, 10))
 
 
+ICON_COLORS = {
+    "paste": (1.0, 0.73, 0.25, 1), "cut": (1.0, 0.55, 0.35, 1), "copy": (1.0, 0.73, 0.25, 1),
+    "fcolor": (1.0, 0.36, 0.36, 1), "hilite": (1.0, 0.86, 0.2, 1), "clearfmt": (1.0, 0.5, 0.6, 1),
+    "bullets": (0.4, 0.85, 0.5, 1), "numbers": (0.4, 0.85, 0.5, 1),
+    "al-left": (0.35, 0.82, 0.9, 1), "al-center": (0.35, 0.82, 0.9, 1),
+    "al-right": (0.35, 0.82, 0.9, 1), "al-fill": (0.35, 0.82, 0.9, 1),
+    "search": (0.72, 0.55, 1.0, 1), "replace": (0.72, 0.55, 1.0, 1),
+    "image": (0.4, 0.85, 0.5, 1), "table": (0.36, 0.62, 0.98, 1), "pbreak": (1.0, 0.73, 0.25, 1),
+    "history": (0.35, 0.82, 0.9, 1), "zoomin": (0.36, 0.62, 0.98, 1), "zoomout": (0.36, 0.62, 0.98, 1),
+}
+
+
 class Icon(Gtk.DrawingArea):
     """Monochrome glyph icon."""
 
@@ -668,7 +680,7 @@ class Icon(Gtk.DrawingArea):
         self.queue_draw()
 
     def _draw(self, w, cr):
-        col = self.color or (1, 1, 1, 1)
+        col = self.color or ICON_COLORS.get(self.name, (1, 1, 1, 1))
         p = self.get_parent()
         if not self.is_sensitive() or (p and not p.is_sensitive()):
             col = (1, 1, 1, 0.36)
@@ -1014,6 +1026,25 @@ button.savebtn { background-color: #185ABD; border: none; border-radius: 6px; pa
 button.savebtn label { color: #ffffff; font-weight: 700; }
 button.savebtn:hover { background-color: #2B6BD1; }
 button.style-chip { background-color: #ffffff; border: 1px solid #c8c8c8; border-radius: 6px; padding: 4px 12px; box-shadow: none; min-height: 52px; }
+headerbar.fx-title, headerbar.fx-title:backdrop { background-image: linear-gradient(90deg, #103f8f, #185ABD 60%, #2B6BD1); }
+.ribbon-tabs { background-image: linear-gradient(90deg, #103f8f, #185ABD 60%, #2B6BD1); }
+button.rtab label { color: rgba(255,255,255,0.85); }
+button.rtab:hover { background-color: rgba(255,255,255,0.14); }
+button.rtab.sel { background-color: #2f2f33; border-bottom: none; }
+button.rtab.file { background-color: #ffffff; }
+button.rtab.file label { color: #185ABD; }
+button.rtab.file:hover { background-color: #e8f0ff; }
+button.savebtn { background-color: rgba(255,255,255,0.18); }
+button.savebtn:hover { background-color: rgba(255,255,255,0.3); }
+.ribbon { background-color: #2f2f33; border-bottom: 2px solid #185ABD; }
+.rgroup { background-color: rgba(255,255,255,0.04); border-radius: 10px; padding: 4px 8px 0 8px; margin: 0 2px; }
+.rsep { background-color: transparent; margin: 0 2px; }
+.rgcap { color: #8fc6ff; font-weight: 600; }
+button.rb:hover, button.rbig:hover { background-color: rgba(76,194,255,0.18); }
+button.style-chip:hover { border-color: #4CC2FF; }
+.paper-bg { background-image: linear-gradient(180deg, #44464d, #34363b); }
+.status { background-color: #185ABD; }
+.status label { color: #ffffff; }
 button.style-chip label { color: #202020; }
 button.style-chip.on { border: 2px solid #4CC2FF; }
 .paper-bg { background-color: #3a3a3a; }
