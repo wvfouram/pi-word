@@ -664,6 +664,78 @@ ICON_COLORS = {
 }
 
 
+THEME = {"dark": True}
+ACCENTS = {"blue": ("#185ABD", "#2B6BD1", "#103f8f", "Blue"), "purple": ("#6B3FC0", "#8257D8", "#4A2690", "Purple"),
+           "green": ("#1E7B45", "#2A9A58", "#135A31", "Green"), "red": ("#B8283A", "#D2384B", "#8A1A2A", "Red"),
+           "orange": ("#C2580F", "#DD6E1E", "#8F3F08", "Orange"), "teal": ("#0E7C86", "#1597A3", "#08585F", "Teal"),
+           "gray": ("#3A3D44", "#4A4E57", "#26282D", "Graphite")}
+PAPERS = {"white": ("#ffffff", "White"), "warm": ("#FBF6EA", "Warm"), "soft": ("#EEF0F3", "Soft gray")}
+UISIZES = {"normal": (12, "Normal"), "large": (14, "Large"), "xl": (16, "Extra large")}
+_theme_prov = None
+
+
+def theme_css(st):
+    a1, a2, a0, _ = ACCENTS.get(st.get("accent"), ACCENTS["blue"])
+    paper = PAPERS.get(st.get("paper"), PAPERS["white"])[0]
+    fs = UISIZES.get(st.get("uisize"), UISIZES["normal"])[0]
+    dark = st.get("theme", "dark") == "dark"
+    c = f"""
+window.fx {{ font-size: {fs}px; }}
+.ribbon label, button.rtab label, .status label {{ font-size: {fs + 1}px; }}
+.rgcap {{ font-size: {fs - 1}px; }}
+headerbar.fx-title, headerbar.fx-title:backdrop, .ribbon-tabs {{ background-image: linear-gradient(90deg, {a0}, {a1} 60%, {a2}); }}
+.status {{ background-color: {a1}; }}
+.status label, .status button.rb label {{ color: #ffffff; }}
+button.rtab.sel label {{ color: {a1 if not dark else '#ffffff'}; }}
+button.rtab.file label {{ color: {a1}; }}
+.ribbon {{ border-bottom: 2px solid {a1}; }}
+.paper, .paper textview, .paper textview text {{ background-color: {paper}; }}
+"""
+    if dark:
+        c += f"""
+button.rtab.sel {{ background-color: #26272b; border-bottom: 3px solid {a2}; }}
+.ribbon {{ background-color: #26272b; min-height: 104px; padding: 8px 12px 4px 12px; }}
+.ribbon label {{ color: #f2f2f2; }}
+.rgroup {{ background-color: #323338; border: 1px solid #3d3f45; border-radius: 12px; padding: 6px 10px 2px 10px; margin: 0 4px; }}
+.rgcap {{ color: shade({a2}, 1.5); font-weight: 700; }}
+button.rb label, button.rbig label {{ color: #f2f2f2; }}
+button.rb {{ min-width: 38px; min-height: 38px; }}
+button.rbig {{ min-width: 72px; }}
+button.rb:hover, button.rbig:hover {{ background-color: alpha({a2}, 0.28); }}
+button.rb.on {{ background-color: alpha({a2}, 0.45); }}
+.paper-bg {{ background-image: none; background-color: #17181b; }}
+.paper {{ box-shadow: 0 4px 22px rgba(0,0,0,0.7); }}
+"""
+    else:
+        c += f"""
+button.rtab.sel {{ background-color: #f5f6f8; }}
+.ribbon {{ background-color: #f5f6f8; min-height: 104px; padding: 8px 12px 4px 12px; }}
+.ribbon label {{ color: #222; }}
+.rgroup {{ background-color: #ffffff; border: 1px solid #e1e4e8; border-radius: 12px; padding: 6px 10px 2px 10px; margin: 0 4px; }}
+.rgcap {{ color: {a1}; font-weight: 700; }}
+button.rb label, button.rbig label {{ color: #222; }}
+button.rb {{ min-width: 38px; min-height: 38px; }}
+button.rbig {{ min-width: 72px; }}
+button.rb:hover, button.rbig:hover {{ background-color: alpha({a1}, 0.12); }}
+button.rb.on {{ background-color: alpha({a1}, 0.25); }}
+.ribbon combobox button, .ribbon combobox entry, .ribbon combobox {{ background-color: #ffffff; color: #222; border-color: #c9ced6; }}
+.ribbon combobox arrow {{ color: #444; }}
+.paper-bg {{ background-image: none; background-color: #e9ebef; }}
+.paper {{ box-shadow: 0 4px 18px rgba(0,0,0,0.18); }}
+"""
+    return c
+
+
+def apply_theme(st):
+    global _theme_prov
+    THEME["dark"] = st.get("theme", "dark") == "dark"
+    if _theme_prov is None:
+        _theme_prov = Gtk.CssProvider()
+        Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), _theme_prov,
+                                                 Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 11)
+    _theme_prov.load_from_data(theme_css(st).encode())
+
+
 class Icon(Gtk.DrawingArea):
     """Monochrome glyph icon."""
 
@@ -682,9 +754,11 @@ class Icon(Gtk.DrawingArea):
 
     def _draw(self, w, cr):
         col = self.color or ICON_COLORS.get(self.name)
+        if col is not None and THEME["dark"] and not self.color:
+            col = tuple(c + (1 - c) * 0.35 for c in col[:3]) + (1,)
         if col is None:
             col = (1, 1, 1, 1)
-            a = self.get_parent()
+            a = self.get_parent() if not THEME["dark"] else None
             while a is not None:
                 if a.get_style_context().has_class("ribbon"):
                     col = (0.2, 0.2, 0.24, 1)
@@ -984,7 +1058,8 @@ gi.require_version("PangoCairo", "1.0")
 from gi.repository import GtkSource, PangoCairo  # noqa: E402
 
 APP_ID = "io.github.piword"
-DEFAULTS = {"width": 1200, "height": 820, "max": False, "page": "letter", "margins": "normal", "zoom": 100, "recent": []}
+DEFAULTS = {"theme": "dark", "accent": "blue", "uisize": "normal", "paper": "white", "statusbar": True,
+            "ribbon": True, "autosave": 0, "startzoom": "last", "width": 1200, "height": 820, "max": False, "page": "letter", "margins": "normal", "zoom": 100, "recent": []}
 FONTS = ["Calibri", "Cambria", "Arial", "Times New Roman", "Courier New", "Georgia", "Verdana", "Comic Sans MS",
          "DejaVu Sans", "DejaVu Serif", "Liberation Sans", "Liberation Serif", "Noto Sans", "Open Sans"]
 # fonts that look and measure the same as the Microsoft ones, used for drawing on the Pi
@@ -1068,25 +1143,6 @@ combobox.fontbox entry, combobox.sizebox entry { min-height: 32px; font-size: 13
 .pbreak { color: #7f7f7f; font-size: 10px; }
 entry.cell { background-color: #ffffff; color: #000000; border: none; border-radius: 0; box-shadow: none; min-height: 24px; padding: 2px 4px; font-family: "Carlito", "Calibri", sans-serif; font-size: 11pt; }
 .tbl { background-color: #9a9a9a; padding: 1px; }
-/* ---- light ribbon (Word 365 look) ---- */
-button.rtab.sel { background-color: #f5f6f8; }
-button.rtab.sel label { color: #185ABD; }
-.ribbon { background-color: #f5f6f8; border-bottom: 1px solid #d6d9de; min-height: 104px; padding: 8px 12px 4px 12px; }
-.ribbon label { color: #222; }
-.rgroup { background-color: #ffffff; border: 1px solid #e1e4e8; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 6px 10px 2px 10px; margin: 0 4px; }
-.rgcap { color: #185ABD; font-weight: 700; }
-button.rb label, button.rbig label { color: #222; }
-button.rb { min-width: 38px; min-height: 38px; }
-button.rbig { min-width: 72px; }
-button.rb:hover, button.rbig:hover { background-color: #e5efff; }
-button.rb.on { background-color: #cfe2ff; }
-.ribbon combobox button, .ribbon combobox entry, .ribbon combobox { background-color: #ffffff; color: #222; border-color: #c9ced6; }
-.ribbon combobox arrow { color: #444; }
-button.style-chip { border: 1px solid #d6d9de; border-radius: 8px; }
-.paper-bg { background-image: none; background-color: #e9ebef; }
-.paper { box-shadow: 0 4px 18px rgba(0,0,0,0.18); }
-.status { background-color: #185ABD; }
-.status label, .status button.rb label { color: #ffffff; }
 """
 
 
@@ -2055,6 +2111,7 @@ class WordWindow(Gtk.ApplicationWindow):
         sv.set_tooltip_text("Save (Ctrl+S)")
         sv.connect("clicked", lambda w: self.save())
         qs.pack_start(sv, False, False, 4)
+        qs.pack_start(icon_button("settings", lambda w: self.settings_dialog(), tip="Settings"), False, False, 0)
         qs.pack_start(icon_button("undo", lambda w: self.undo(), tip="Undo (Ctrl+Z)"), False, False, 0)
         qs.pack_start(icon_button("redo", lambda w: self.redo(), tip="Redo (Ctrl+Y)"), False, False, 0)
         tb.pack_start(qs)
@@ -2117,6 +2174,7 @@ class WordWindow(Gtk.ApplicationWindow):
         root.pack_start(self.ov, True, True, 0)
 
         sb = Gtk.Box(spacing=16)
+        self.statusbar = sb
         add_cls(sb, "status")
         self.st_page = label("", "sec")
         self.st_words = label("", "sec")
@@ -2150,6 +2208,12 @@ class WordWindow(Gtk.ApplicationWindow):
         self.set_zoom(self.st.get("zoom", 100))
         self.new_doc()
         self.show_tab("home")
+        self.apply_prefs()
+        sz = self.st.get("startzoom", "last")
+        if sz == "100":
+            self.zoom_sc.set_value(100)
+        elif sz == "fit":
+            GLib.timeout_add(300, lambda: (self.fit_width(), False)[1])
         if path:
             GLib.idle_add(lambda: (self.open_path(path), False)[1])
 
@@ -2329,6 +2393,91 @@ class WordWindow(Gtk.ApplicationWindow):
         self.bigbtn(g, None, "Fit width", "Make the page fill the window", self.fit_width)
         g = self.group(box, "Tools")
         self.bigbtn(g, None, "Word count", "Count words and characters", self.word_count_dialog)
+        self.bigbtn(g, "settings", "Settings", "Theme, colors, sizes and more", self.settings_dialog)
+
+    def apply_prefs(self):
+        self.statusbar.set_visible(bool(self.st.get("statusbar", True)))
+        self.ribbon.set_visible(bool(self.st.get("ribbon", True)))
+        if getattr(self, "_autosave_id", None):
+            GLib.source_remove(self._autosave_id)
+            self._autosave_id = None
+        mins = int(self.st.get("autosave", 0) or 0)
+        if mins:
+            self._autosave_id = GLib.timeout_add_seconds(mins * 60, self._autosave_tick)
+
+    def _autosave_tick(self):
+        if self.path and self.buf.get_modified() and self.path.lower().endswith((".docx", ".txt")):
+            try:
+                self.write(self.path)
+            except Exception:
+                pass
+        return True
+
+    def settings_dialog(self):
+        dlg = Gtk.Dialog(title="Settings", transient_for=self, modal=True)
+        add_cls(dlg, "fx-dialog")
+        dlg.set_default_size(460, -1)
+        grid = Gtk.Grid(column_spacing=18, row_spacing=12, margin=20)
+        dlg.get_content_area().add(grid)
+        row = [0]
+
+        def heading(text):
+            lb = Gtk.Label(xalign=0)
+            lb.set_markup(f"<b>{text}</b>")
+            grid.attach(lb, 0, row[0], 2, 1)
+            row[0] += 1
+
+        def choice(text, key, opts):
+            grid.attach(Gtk.Label(label=text, xalign=0, hexpand=True), 0, row[0], 1, 1)
+            cb = Gtk.ComboBoxText()
+            for k, name in opts:
+                cb.append(k, name)
+            cb.set_active_id(str(self.st.get(key)))
+            cb.connect("changed", lambda w: self._set_pref(key, w.get_active_id()))
+            grid.attach(cb, 1, row[0], 1, 1)
+            row[0] += 1
+
+        def toggle(text, key):
+            grid.attach(Gtk.Label(label=text, xalign=0, hexpand=True), 0, row[0], 1, 1)
+            sw = Gtk.Switch(halign=Gtk.Align.END)
+            sw.set_active(bool(self.st.get(key, True)))
+            sw.connect("notify::active", lambda w, p: self._set_pref(key, w.get_active()))
+            grid.attach(sw, 1, row[0], 1, 1)
+            row[0] += 1
+
+        heading("Look")
+        choice("Theme", "theme", [("dark", "Dark"), ("light", "Light")])
+        choice("Accent color", "accent", [(k, v[3]) for k, v in ACCENTS.items()])
+        choice("Interface size", "uisize", [(k, v[1]) for k, v in UISIZES.items()])
+        choice("Page color", "paper", [(k, v[1]) for k, v in PAPERS.items()])
+        heading("Layout")
+        toggle("Show the ribbon", "ribbon")
+        toggle("Show the status bar", "statusbar")
+        choice("Zoom when opening", "startzoom", [("last", "Same as last time"), ("fit", "Fit width"), ("100", "100%")])
+        heading("Saving")
+        choice("Auto-save", "autosave", [("0", "Off"), ("1", "Every minute"), ("5", "Every 5 minutes"), ("10", "Every 10 minutes")])
+        choice("Paper size for new files", "page", [(k, v[2]) for k, v in PAGES.items()])
+        choice("Margins for new files", "margins", [(k, v[1]) for k, v in MARGINS.items()])
+        dlg.add_button("Done", Gtk.ResponseType.CLOSE)
+        dlg.show_all()
+        dlg.run()
+        dlg.destroy()
+
+    def _set_pref(self, key, val):
+        if key == "autosave":
+            val = int(val)
+        self.st[key] = val
+        self.st.save()
+        if key in ("theme", "accent", "uisize", "paper"):
+            apply_theme(self.st)
+        for w in self.app.get_windows():
+            if isinstance(w, WordWindow):
+                if key == "page":
+                    w.page_cb.set_active_id(val)
+                elif key == "margins":
+                    w.margin_cb.set_active_id(val)
+                w.apply_prefs()
+                w.queue_draw()
 
     def fit_width(self):
         w_in = PAGES.get(self.st.get("page", "letter"), PAGES["letter"])[0]
@@ -2766,6 +2915,8 @@ class WordWindow(Gtk.ApplicationWindow):
         if recent:
             items.append({"label": "Recent", "sub": [{"label": os.path.basename(p), "cb": lambda p=p: self.open_path(p)} for p in recent]})
             items.append(None)
+        items.append({"label": "Settings", "icon": "settings", "cb": self.settings_dialog})
+        items.append(None)
         items.append({"label": "Close", "icon": "close", "accel": "Ctrl+W", "cb": self.close})
         popup_menu(build_menu(items), w)
 
@@ -2965,6 +3116,7 @@ class WordApp(Gtk.Application):
         Gtk.Application.do_startup(self)
         self.settings = JsonSettings("pi-word", DEFAULTS)
         apply_css(CSS)
+        apply_theme(self.settings)
 
     def new_window(self, path=None):
         w = WordWindow(self, path)
