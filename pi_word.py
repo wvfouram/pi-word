@@ -385,6 +385,7 @@ tooltip label { color: #ffffff; font-size: 12px; }
 .set-group { background-color: rgba(255,255,255,0.05); border-radius: 4px; border: 1px solid rgba(0,0,0,0.2); padding: 12px 16px; }
 .set-head { font-size: 13px; }
 .set-desc { font-size: 12px; color: rgba(255,255,255,0.6); }
+
 """
 
 
@@ -652,14 +653,14 @@ def draw_glyph_extra(cr, name, L, pi):
 
 
 ICON_COLORS = {
-    "paste": (1.0, 0.73, 0.25, 1), "cut": (1.0, 0.55, 0.35, 1), "copy": (1.0, 0.73, 0.25, 1),
-    "fcolor": (1.0, 0.36, 0.36, 1), "hilite": (1.0, 0.86, 0.2, 1), "clearfmt": (1.0, 0.5, 0.6, 1),
-    "bullets": (0.4, 0.85, 0.5, 1), "numbers": (0.4, 0.85, 0.5, 1),
-    "al-left": (0.35, 0.82, 0.9, 1), "al-center": (0.35, 0.82, 0.9, 1),
-    "al-right": (0.35, 0.82, 0.9, 1), "al-fill": (0.35, 0.82, 0.9, 1),
-    "search": (0.72, 0.55, 1.0, 1), "replace": (0.72, 0.55, 1.0, 1),
-    "image": (0.4, 0.85, 0.5, 1), "table": (0.36, 0.62, 0.98, 1), "pbreak": (1.0, 0.73, 0.25, 1),
-    "history": (0.35, 0.82, 0.9, 1), "zoomin": (0.36, 0.62, 0.98, 1), "zoomout": (0.36, 0.62, 0.98, 1),
+    "paste": (0.85, 0.5, 0.0, 1), "cut": (0.85, 0.3, 0.15, 1), "copy": (0.85, 0.5, 0.0, 1),
+    "fcolor": (0.85, 0.1, 0.15, 1), "hilite": (0.9, 0.65, 0.0, 1), "clearfmt": (0.8, 0.2, 0.45, 1),
+    "bullets": (0.1, 0.6, 0.3, 1), "numbers": (0.1, 0.6, 0.3, 1),
+    "al-left": (0.0, 0.5, 0.65, 1), "al-center": (0.0, 0.5, 0.65, 1),
+    "al-right": (0.0, 0.5, 0.65, 1), "al-fill": (0.0, 0.5, 0.65, 1),
+    "search": (0.45, 0.25, 0.8, 1), "replace": (0.45, 0.25, 0.8, 1),
+    "image": (0.1, 0.6, 0.3, 1), "table": (0.1, 0.35, 0.75, 1), "pbreak": (0.85, 0.5, 0.0, 1),
+    "history": (0.0, 0.5, 0.65, 1), "zoomin": (0.1, 0.35, 0.75, 1), "zoomout": (0.1, 0.35, 0.75, 1),
 }
 
 
@@ -680,7 +681,15 @@ class Icon(Gtk.DrawingArea):
         self.queue_draw()
 
     def _draw(self, w, cr):
-        col = self.color or ICON_COLORS.get(self.name, (1, 1, 1, 1))
+        col = self.color or ICON_COLORS.get(self.name)
+        if col is None:
+            col = (1, 1, 1, 1)
+            a = self.get_parent()
+            while a is not None:
+                if a.get_style_context().has_class("ribbon"):
+                    col = (0.2, 0.2, 0.24, 1)
+                    break
+                a = a.get_parent()
         p = self.get_parent()
         if not self.is_sensitive() or (p and not p.is_sensitive()):
             col = (1, 1, 1, 0.36)
@@ -1059,6 +1068,25 @@ combobox.fontbox entry, combobox.sizebox entry { min-height: 32px; font-size: 13
 .pbreak { color: #7f7f7f; font-size: 10px; }
 entry.cell { background-color: #ffffff; color: #000000; border: none; border-radius: 0; box-shadow: none; min-height: 24px; padding: 2px 4px; font-family: "Carlito", "Calibri", sans-serif; font-size: 11pt; }
 .tbl { background-color: #9a9a9a; padding: 1px; }
+/* ---- light ribbon (Word 365 look) ---- */
+button.rtab.sel { background-color: #f5f6f8; }
+button.rtab.sel label { color: #185ABD; }
+.ribbon { background-color: #f5f6f8; border-bottom: 1px solid #d6d9de; min-height: 104px; padding: 8px 12px 4px 12px; }
+.ribbon label { color: #222; }
+.rgroup { background-color: #ffffff; border: 1px solid #e1e4e8; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 6px 10px 2px 10px; margin: 0 4px; }
+.rgcap { color: #185ABD; font-weight: 700; }
+button.rb label, button.rbig label { color: #222; }
+button.rb { min-width: 38px; min-height: 38px; }
+button.rbig { min-width: 72px; }
+button.rb:hover, button.rbig:hover { background-color: #e5efff; }
+button.rb.on { background-color: #cfe2ff; }
+.ribbon combobox button, .ribbon combobox entry, .ribbon combobox { background-color: #ffffff; color: #222; border-color: #c9ced6; }
+.ribbon combobox arrow { color: #444; }
+button.style-chip { border: 1px solid #d6d9de; border-radius: 8px; }
+.paper-bg { background-image: none; background-color: #e9ebef; }
+.paper { box-shadow: 0 4px 18px rgba(0,0,0,0.18); }
+.status { background-color: #185ABD; }
+.status label, .status button.rb label { color: #ffffff; }
 """
 
 
@@ -2165,7 +2193,7 @@ class WordWindow(Gtk.ApplicationWindow):
         add_cls(b, "rbig")
         v = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         if icon:
-            ic = Icon(icon, 26)
+            ic = Icon(icon, 32)
             ic.set_halign(Gtk.Align.CENTER)
             v.pack_start(ic, False, False, 0)
         v.pack_start(Gtk.Label(label=text), False, False, 0)
@@ -2175,12 +2203,12 @@ class WordWindow(Gtk.ApplicationWindow):
         box.pack_start(b, False, False, 0)
         return b
 
-    def rbtn(self, box, icon, tip, cb, text=None, toggle_key=None):
+    def rbtn(self, box, icon, tip, cb, text=None, toggle_key=None):  # noqa
         b = Gtk.Button()
         add_cls(b, "rb")
         h = Gtk.Box(spacing=6)
         if icon:
-            h.pack_start(Icon(icon, 16), False, False, 0)
+            h.pack_start(Icon(icon, 20), False, False, 0)
         if text:
             h.pack_start(Gtk.Label(label=text), False, False, 0)
         b.add(h)
